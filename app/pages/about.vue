@@ -235,8 +235,11 @@ const blockOf = (key: AboutBlockKey): BlockDef => blocks.value[key]
   margin-bottom: 1rem;
 }
 
-.aboutme-prose {
-  max-width: 90ch;
+/* ProseBody 自带 max-width: var(--content-max-width)（764px 文章行长），
+   在通栏卡片里会让右半边全程空着。这里解除上限，由 AboutColumns
+   双栏自己控制行长。后代选择器压住 .prose 的同级特异性，不靠加载顺序。 */
+.aboutme-card .aboutme-prose {
+  max-width: none;
 }
 
 /* ---- 响应式：≤768px 单列 ---- */

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
+    "new": "node scripts/new-post.mjs",
     "build": "node scripts/abbrlink.mjs && nuxt build && node scripts/copy-404.mjs && node scripts/fix-contrast.mjs && node scripts/font-preload.mjs",
     "generate": "node scripts/abbrlink.mjs && nuxt generate && node scripts/copy-404.mjs && node scripts/fix-contrast.mjs && node scripts/font-preload.mjs",
     "fonts": "node scripts/build-fonts.mjs",

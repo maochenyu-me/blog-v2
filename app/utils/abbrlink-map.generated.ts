@@ -3,6 +3,7 @@
  * 旧文件名 slug → /posts/<abbrlink>，供文章页做旧链接兜底跳转。
  */
 export const LEGACY_POST_SLUGS: Record<string, string> = {
+  '2026年终总结': '68f1bf90',
   'cjk-tokenizer': '26fa10db',
   'css-variables-as-api': '7d72abe8',
   'dark-mode-design': 'cac47918',

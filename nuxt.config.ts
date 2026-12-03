@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { buildThemeInitScript } from './app/utils/theme-storage'
 import { umamiConfig } from './app/utils/umami-config'
@@ -11,6 +11,34 @@ const ncmBaseUrl = 'https://ncm.518339.xyz'
 
 function pluginPath(path: string) {
   return pathToFileURL(resolve(`./remark-plugins/${path}.ts`)).href
+}
+
+/**
+ * 让打包器（Vite / Nitro 的 Rollup）能解析 file:// URL 形式的 import。
+ *
+ * ── 为什么插件用 file:// URL 注册 ───────────────────────────
+ * @nuxt/content 的 markdown transformer 在运行时用 `await import(name)`
+ * 动态加载 remark/rehype 插件。Windows 上 Node ESM 不接受裸绝对路径
+ * （"Only URLs with a scheme in: file, data, and node are supported"），
+ * 本地文件只能用 file:// URL，所以 pluginPath() 不能改成裸路径。
+ *
+ * ── 为什么还需要这个插件 ──────────────────────────────────
+ * 同一批 file:// URL 也会出现在 .nuxt/mdc-imports.mjs 的静态 import 里，
+ * 随服务端代码进 Rollup 打包图。Rollup/Vite 不认识 file: 协议，解析失败，
+ * 把它们当作外部依赖并逐条警告（"could not be resolved – treating it as
+ * an external dependency"）。这里把 file:// URL 还原为文件系统路径，
+ * 让打包器正常解析——插件会被内联进服务端产物，顺带消除了对
+ * Node .ts 类型剥离能力的运行时依赖（插件源码是 TypeScript）。
+ */
+function resolveFileUrlPlugin() {
+  return {
+    name: 'resolve-file-url',
+    resolveId(id: string) {
+      if (id.startsWith('file://'))
+        return fileURLToPath(id).replace(/\\/g, '/')
+      return null
+    },
+  }
 }
 
 export default defineNuxtConfig({
@@ -47,19 +75,30 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), resolveFileUrlPlugin()],
     /*
      * 内容组件的重量级依赖只在 /example 这类页面被按需 import，
      * 不预打包会让 dev 首次进入时中断一次做依赖发现再整页刷新。
+     * 评论区 / 说说 / 分享弹窗的依赖同理（dev 终端会明确提示这些）。
      */
     optimizeDeps: {
       include: [
+        '@cap.js/widget',
         'abcjs',
+        'ecoku',
+        'marked',
         'mermaid',
+        'minisearch',
+        'qrcode',
+        // 内容处理链（SSR 侧）在 dev 首次访问时被运行时发现的依赖，
+        // 不预打包会让 Vite 中途重新优化并触发整页刷新。
+        'rehype-katex',
+        'remark-math',
         'shiki/core',
         'shiki/engine/javascript',
         'shiki/langs',
         'shiki/themes',
+        'shiki/wasm',
       ],
     },
   },
@@ -162,6 +201,12 @@ export default defineNuxtConfig({
      */
     output: {
       publicDir: 'dist',
+    },
+
+    rollupConfig: {
+      // 解析 .nuxt/mdc-imports.mjs 里 file:// URL 形式的插件 import，
+      // 否则 Nitro 服务端打包（dev 与 build 都有）逐条警告并把它们外部化。
+      plugins: [resolveFileUrlPlugin()],
     },
 
     /**

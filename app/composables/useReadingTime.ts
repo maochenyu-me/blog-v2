@@ -12,17 +12,19 @@ export function useReadingTime() {
    * 中文按字计，英文按词计，混合文本按「汉字数 + 英文单词数」估算。
    * 纯 markdown 源码里的标点不计入。
    */
-  function estimate(text: string): number {
-    const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length
-    const words = (text.match(/[a-zA-Z0-9]+/g) ?? []).length
+  function estimate(text: string | null | undefined): number {
+    const src = text ?? ''
+    const cjk = (src.match(/[\u4e00-\u9fa5]/g) ?? []).length
+    const words = (src.match(/[a-zA-Z0-9]+/g) ?? []).length
     const total = cjk + words
     return Math.max(1, Math.round(total / wpm))
   }
 
   /** 正文字数（汉字 + 英文数字词），文章头卡「N 字」用 */
-  function countWords(text: string): number {
-    const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length
-    const words = (text.match(/[a-zA-Z0-9]+/g) ?? []).length
+  function countWords(text: string | null | undefined): number {
+    const src = text ?? ''
+    const cjk = (src.match(/[\u4e00-\u9fa5]/g) ?? []).length
+    const words = (src.match(/[a-zA-Z0-9]+/g) ?? []).length
     return cjk + words
   }
 

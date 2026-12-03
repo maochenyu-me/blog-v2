@@ -52,7 +52,7 @@ const excerpt = computed(() => {
 })
 
 const showReading = computed(() => props.cfg.showReadingTime && readingEnabled)
-const readingMinutes = computed(() => estimate(props.post.description))
+const readingMinutes = computed(() => estimate(props.post.description ?? ''))
 </script>
 
 <template>

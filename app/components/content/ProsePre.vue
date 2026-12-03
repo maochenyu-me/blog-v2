@@ -184,6 +184,35 @@ figcaption {
   min-height: 2rem;
 }
 
+/*
+ * 无文件名时头部塌缩为零高度，消除代码上方的空白带。
+ * 与参考站 blog-v3 一致：语言标签「不占布局」，悬浮在首行右上角
+ * （绝对定位相对 sticky 的 figcaption，纵向滚动时跟随吸附）。
+ * 有文件名时头部完整保留，不受本组规则影响。
+ */
+figcaption:not(:has(.filename)) {
+  min-height: 0;
+
+  .language {
+    position: absolute;
+    inset-inline-end: 0.75em;
+    top: 0.5em;
+    z-index: 2;
+    transition: opacity var(--duration-base) var(--easing-base);
+  }
+
+  /* 悬浮操作按钮出现时让出右上角，避免重叠 */
+  &:hover .language,
+  &:focus-within .language {
+    opacity: 0;
+  }
+}
+
+/* 无文件名时给首行留出语言标签的空间（顶部留白与标签高度一致） */
+.code-block:not(:has(.filename)) > pre {
+  padding-block-start: 1.6rem;
+}
+
 .filename {
   display: inline-flex;
   align-items: center;
